@@ -1,0 +1,1 @@
+"""Команды ReceiveStock и IssueStock."""
