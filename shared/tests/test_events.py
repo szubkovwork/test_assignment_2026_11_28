@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from shared.events import InvalidStockEvent, StockEventType, parse_stock_event
+from shared.events import InvalidStockEvent, StockEventType, dump_stock_event, parse_stock_event
 
 
 def _message(**overrides: object) -> str:
@@ -17,6 +17,12 @@ def _message(**overrides: object) -> str:
     }
     payload.update(overrides)
     return json.dumps(payload)
+
+
+def test_dump_and_parse_keep_the_same_event() -> None:
+    event = parse_stock_event(_message())
+
+    assert parse_stock_event(dump_stock_event(event)) == event
 
 
 def test_parse_receipt_keeps_required_fields() -> None:

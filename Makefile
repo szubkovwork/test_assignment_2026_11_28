@@ -1,6 +1,12 @@
-# Команды проекта. Зависимости через uv, Postgres и Redis через Docker. Позже — запуск сервисов.
+# Команды проекта. Зависимости через uv, Postgres и Redis через Docker, приложение локально.
 
-.PHONY: lock sync up-deps down-deps
+ifeq ($(OS),Windows_NT)
+PYTHON = .venv/Scripts/python.exe
+else
+PYTHON = .venv/bin/python
+endif
+
+.PHONY: lock sync up-deps down-deps app
 
 lock:
 	uv lock
@@ -13,3 +19,7 @@ up-deps:
 
 down-deps:
 	docker compose rm --force --stop postgres redis
+
+# Запустить inventory_api и analytics_worker
+app: up-deps
+	$(PYTHON) run_app.py

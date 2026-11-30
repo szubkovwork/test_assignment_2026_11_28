@@ -28,6 +28,20 @@ class StockEvent:
     event_type: StockEventType
 
 
+def dump_stock_event(event: StockEvent) -> str:
+    """Собрать сообщение Redis в том формате, который читает parse_stock_event."""
+    return json.dumps(
+        {
+            "id": event.operation_id,
+            "type": event.event_type.value,
+            "sku": event.sku,
+            "qty": event.qty,
+            "warehouse": event.warehouse,
+        },
+        separators=(",", ":"),
+    )
+
+
 def parse_stock_event(payload: str | bytes) -> StockEvent:
     """Разобрать сообщение Redis. Битый формат и неверные поля отклоняются."""
     text = _decode_payload(payload)
