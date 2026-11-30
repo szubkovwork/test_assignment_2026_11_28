@@ -36,4 +36,5 @@ testpaths = [
     "shared/tests",
     "inventory_api/tests",
     "analytics_worker/tests",
+    "tests",
 ]
