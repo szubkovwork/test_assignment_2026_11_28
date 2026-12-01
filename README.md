@@ -63,5 +63,6 @@ make test
 | `make sync` | Поставить зависимости из `uv.lock`, включая тестовые. |
 | `make up-deps` | Запустить контейнеры Postgres и Redis и дождаться их готовности. |
 | `make down-deps` | Остановить и удалить контейнеры Postgres и Redis. Том с данными Postgres сохраняется. |
+| `make migrate` | Выполнить `make up-deps` и применить миграции к рабочей базе `warehouse`. |
 | `make app` | Выполнить `make up-deps` и запустить `analytics_worker` вместе с `inventory_api`. |
 | `make test` | Прогнать все тесты на пустой базе `warehouse_test` и удалить её. |
