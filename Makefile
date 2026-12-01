@@ -6,7 +6,7 @@ else
 PYTHON = .venv/bin/python
 endif
 
-.PHONY: lock sync up-deps down-deps app
+.PHONY: lock sync up-deps down-deps app test
 
 lock:
 	uv lock
@@ -23,3 +23,7 @@ down-deps:
 # Запустить inventory_api и analytics_worker
 app: up-deps
 	$(PYTHON) run_app.py
+
+# Прогнать все тесты на пустой базе warehouse_test и удалить её
+test:
+	$(PYTHON) run_tests.py
