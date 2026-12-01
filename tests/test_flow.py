@@ -1,7 +1,6 @@
 """Сквозной сценарий: POST, событие в worker, stock_agg и ответы GET сходятся."""
 
 import asyncio
-import os
 import time
 from collections.abc import Mapping
 
@@ -18,11 +17,7 @@ from dishka import make_async_container
 from inventory_api.app import create_app
 from inventory_api.infrastructure.tables import stock_events
 from shared.events import StockEventType
-
-
-def _redis_url() -> str:
-    """Возвращает REDIS_URL из окружения."""
-    return os.environ["REDIS_URL"]
+from shared.settings import redis_url
 
 
 async def _clear(database_url: str) -> None:
@@ -86,7 +81,7 @@ async def _post(client: TestClient, path: str, payload: dict[str, object]) -> No
 async def test_posted_operations_match_stock_reads(migrated_database: None, database_url: str) -> None:
     """POST доходит до worker, stock_agg и ответы GET сходятся."""
     await _clear(database_url)
-    redis = Redis.from_url(_redis_url(), decode_responses=True)
+    redis = Redis.from_url(redis_url(), decode_responses=True)
     engine = create_async_engine(database_url)
     container = make_async_container(WorkerProvider())
     subscriber = await container.get(RedisStockEventSubscriber)

@@ -1,7 +1,6 @@
 """Подключение к PostgreSQL для тестов репозиториев и запросов."""
 
 import asyncio
-import os
 from collections.abc import AsyncIterator
 from pathlib import Path
 
@@ -11,19 +10,9 @@ from alembic.config import Config
 from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 from sqlalchemy.pool import NullPool
 
+from shared.settings import MissingSetting, database_url as read_database_url
+
 ROOT = Path(__file__).resolve().parent
-
-
-def _load_dotenv() -> None:
-    env_path = ROOT / ".env"
-    if not env_path.exists():
-        return
-    for line in env_path.read_text(encoding="utf-8").splitlines():
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#") or "=" not in stripped:
-            continue
-        key, value = stripped.split("=", 1)
-        os.environ.setdefault(key.strip(), value.strip())
 
 
 async def _upgrade(database_url: str) -> None:
@@ -43,11 +32,11 @@ async def _upgrade(database_url: str) -> None:
 
 @pytest.fixture(scope="session")
 def database_url() -> str:
-    _load_dotenv()
-    url = os.environ.get("DATABASE_URL")
-    if not url:
-        pytest.fail("DATABASE_URL не задан. Скопируйте .env.example в .env и выполните make up-deps.")
-    return url
+    """Возвращает адрес базы для текущего прогона."""
+    try:
+        return read_database_url()
+    except MissingSetting as exc:
+        pytest.fail(str(exc))
 
 
 @pytest.fixture(scope="session")

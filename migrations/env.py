@@ -1,7 +1,6 @@
 """Окружение Alembic: metadata таблиц inventory_api и analytics_worker."""
 
 import asyncio
-import os
 import sys
 from pathlib import Path
 
@@ -16,27 +15,11 @@ if str(ROOT) not in sys.path:
 
 from analytics_worker.infrastructure.tables import metadata as analytics_metadata
 from inventory_api.infrastructure.tables import metadata as inventory_metadata
+from shared.settings import database_url
 
 config = context.config
 target_metadata = [inventory_metadata, analytics_metadata]
-
-
-def _load_dotenv() -> None:
-    env_path = ROOT / ".env"
-    if not env_path.exists():
-        return
-    for line in env_path.read_text(encoding="utf-8").splitlines():
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#") or "=" not in stripped:
-            continue
-        key, value = stripped.split("=", 1)
-        os.environ.setdefault(key.strip(), value.strip())
-
-
-_load_dotenv()
-database_url = os.environ.get("DATABASE_URL")
-if database_url:
-    config.set_main_option("sqlalchemy.url", database_url)
+config.set_main_option("sqlalchemy.url", database_url())
 
 
 def run_migrations_offline() -> None:

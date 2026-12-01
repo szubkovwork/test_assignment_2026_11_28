@@ -9,28 +9,19 @@ from pathlib import Path
 import asyncpg
 from sqlalchemy.engine import make_url
 
+from shared.settings import MissingSetting, database_url
+
 ROOT = Path(__file__).resolve().parent
 TEST_DATABASE = "warehouse_test"
 ADMIN_DATABASE = "postgres"
 
 
-def _load_dotenv() -> None:
-    env_path = ROOT / ".env"
-    if not env_path.exists():
-        return
-    for line in env_path.read_text(encoding="utf-8").splitlines():
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#") or "=" not in stripped:
-            continue
-        key, value = stripped.split("=", 1)
-        os.environ.setdefault(key.strip(), value.strip())
-
-
 def _database_urls() -> tuple[str, dict[str, object]]:
-    _load_dotenv()
-    raw = os.environ.get("DATABASE_URL")
-    if not raw:
-        raise SystemExit("DATABASE_URL не задан. Скопируйте .env.example в .env и выполните make up-deps.")
+    """Берёт рабочий адрес Postgres и подставляет базу тестов."""
+    try:
+        raw = database_url()
+    except MissingSetting as exc:
+        raise SystemExit(str(exc)) from exc
     url = make_url(raw)
     if url.database == TEST_DATABASE:
         raise SystemExit("DATABASE_URL не должен указывать на базу тестов.")
