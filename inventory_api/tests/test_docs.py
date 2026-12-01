@@ -6,6 +6,7 @@ from inventory_api.app import create_app
 
 
 async def test_docs_page_serves_handwritten_schema() -> None:
+    """Страница /docs отдаёт статическую схему четырёх ручек."""
     async with TestClient(TestServer(create_app())) as client:
         schema_response = await client.get("/openapi.json")
         page_response = await client.get("/docs")

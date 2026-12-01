@@ -10,6 +10,7 @@ from inventory_api.domain.operation import (
 
 
 def test_receipt_keeps_sku_warehouse_qty_and_type() -> None:
+    """Приход сохраняет sku, warehouse, qty и тип."""
     operation = StockOperation(
         sku="A-100",
         warehouse="WH-1",
@@ -24,6 +25,7 @@ def test_receipt_keeps_sku_warehouse_qty_and_type() -> None:
 
 
 def test_issue_keeps_issue_type() -> None:
+    """Списание сохраняет тип issue."""
     operation = StockOperation(
         sku="A-100",
         warehouse="WH-1",
@@ -35,12 +37,14 @@ def test_issue_keeps_issue_type() -> None:
 
 
 def test_operation_type_values_match_event_names() -> None:
+    """Значения типов совпадают с суффиксами событий."""
     assert OperationType.RECEIPT == "receipt"
     assert OperationType.ISSUE == "issue"
 
 
 @pytest.mark.parametrize("qty", [0, -1, 1.5, True])
 def test_qty_must_be_positive_integer(qty: object) -> None:
+    """Количество операции должно быть целым числом больше нуля."""
     with pytest.raises(InvalidStockOperation):
         StockOperation(
             sku="A-100",
@@ -60,6 +64,7 @@ def test_qty_must_be_positive_integer(qty: object) -> None:
     ],
 )
 def test_sku_and_warehouse_must_be_non_empty(sku: str, warehouse: str) -> None:
+    """Пустые sku и warehouse отвергаются."""
     with pytest.raises(InvalidStockOperation):
         StockOperation(
             sku=sku,
@@ -70,6 +75,7 @@ def test_sku_and_warehouse_must_be_non_empty(sku: str, warehouse: str) -> None:
 
 
 def test_operation_type_must_be_enum() -> None:
+    """Тип операции задаётся перечислением."""
     with pytest.raises(InvalidStockOperation):
         StockOperation(
             sku="A-100",

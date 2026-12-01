@@ -21,10 +21,12 @@ from shared.events import StockEventType
 
 
 def _redis_url() -> str:
+    """Возвращает REDIS_URL из окружения."""
     return os.environ["REDIS_URL"]
 
 
 async def _clear(database_url: str) -> None:
+    """Удаляет строки stock_agg и stock_events."""
     engine = create_async_engine(database_url)
     async with engine.begin() as connection:
         await connection.execute(delete(stock_agg))
@@ -33,12 +35,14 @@ async def _clear(database_url: str) -> None:
 
 
 async def _assert_channel_free(redis: Redis) -> None:
+    """Проверяет, что канал прихода никто не слушает."""
     counts = await redis.pubsub_numsub(StockEventType.RECEIPT.value)
     if counts[0][1] != 0:
         raise AssertionError("канал inventory.receipt уже слушает другой процесс")
 
 
 async def _wait_qty(engine: AsyncEngine, sku: str, warehouse: str, qty: int) -> None:
+    """Ждёт, пока остаток пары в stock_agg станет равен ожидаемому."""
     deadline = time.monotonic() + 5
     last: int | None = None
     while time.monotonic() < deadline:
@@ -58,6 +62,7 @@ async def _wait_qty(engine: AsyncEngine, sku: str, warehouse: str, qty: int) -> 
 
 
 async def _aggregate_rows(engine: AsyncEngine) -> list[Mapping[str, object]]:
+    """Читает остатки stock_agg по складам и SKU."""
     async with engine.connect() as connection:
         result = await connection.execute(
             select(stock_agg.c.sku, stock_agg.c.warehouse, stock_agg.c.qty).order_by(
@@ -72,12 +77,14 @@ async def _aggregate_rows(engine: AsyncEngine) -> list[Mapping[str, object]]:
 
 
 async def _post(client: TestClient, path: str, payload: dict[str, object]) -> None:
+    """Отправляет операцию и проверяет ответ 201."""
     response = await client.post(path, json=payload)
     body = await response.text()
     assert response.status == 201, body
 
 
 async def test_posted_operations_match_stock_reads(migrated_database: None, database_url: str) -> None:
+    """POST доходит до worker, stock_agg и ответы GET сходятся."""
     await _clear(database_url)
     redis = Redis.from_url(_redis_url(), decode_responses=True)
     engine = create_async_engine(database_url)

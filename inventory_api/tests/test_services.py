@@ -13,6 +13,7 @@ class FakeOperationRepository:
         self.saved: list[StockOperation] = []
 
     async def add(self, operation: StockOperation) -> str:
+        """Сохраняет операцию и возвращает её номер."""
         self.saved.append(operation)
         return str(len(self.saved))
 
@@ -22,10 +23,12 @@ class FakeEventPublisher:
         self.events: list[StockEvent] = []
 
     async def publish(self, event: StockEvent) -> None:
+        """Запоминает опубликованное событие."""
         self.events.append(event)
 
 
 async def test_receive_saves_operation_and_publishes_receipt() -> None:
+    """Приход сохраняется и публикуется как inventory.receipt."""
     operations = FakeOperationRepository()
     publisher = FakeEventPublisher()
     service = StockOperationService(operations, publisher)
@@ -51,6 +54,7 @@ async def test_receive_saves_operation_and_publishes_receipt() -> None:
 
 
 async def test_issue_saves_operation_and_publishes_issue() -> None:
+    """Списание сохраняется и публикуется как inventory.issue."""
     operations = FakeOperationRepository()
     publisher = FakeEventPublisher()
     service = StockOperationService(operations, publisher)
@@ -74,6 +78,7 @@ async def test_issue_saves_operation_and_publishes_issue() -> None:
 
 
 async def test_invalid_command_is_not_saved_or_published() -> None:
+    """Неверная команда не сохраняется и не публикуется."""
     operations = FakeOperationRepository()
     publisher = FakeEventPublisher()
     service = StockOperationService(operations, publisher)

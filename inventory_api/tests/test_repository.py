@@ -8,6 +8,7 @@ from inventory_api.infrastructure.tables import stock_events
 
 
 async def test_add_inserts_receipt_row(connection) -> None:
+    """Приход сохраняется отдельной строкой stock_events."""
     repository = SqlStockOperationRepository(connection)
     operation = StockOperation(
         sku="A-100",
@@ -27,6 +28,7 @@ async def test_add_inserts_receipt_row(connection) -> None:
 
 
 async def test_add_inserts_each_operation_as_a_new_row(connection) -> None:
+    """Каждая операция добавляет новую строку."""
     repository = SqlStockOperationRepository(connection)
     await repository.add(
         StockOperation(sku="A-100", warehouse="WH-1", qty=50, operation_type=OperationType.RECEIPT)

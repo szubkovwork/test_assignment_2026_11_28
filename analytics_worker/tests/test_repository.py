@@ -8,12 +8,14 @@ from analytics_worker.infrastructure.tables import stock_agg
 
 
 async def test_get_returns_none_when_pair_is_missing(connection) -> None:
+    """Для отсутствующей пары остаток не возвращается."""
     repository = SqlStockBalanceRepository(connection)
 
     assert await repository.get("A-100", "WH-1") is None
 
 
 async def test_save_updates_existing_row_for_the_same_pair(connection) -> None:
+    """Повторное сохранение обновляет строку той же пары."""
     repository = SqlStockBalanceRepository(connection)
 
     await repository.save(StockBalance(sku="A-100", warehouse="WH-1", qty=50))

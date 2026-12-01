@@ -17,13 +17,16 @@ class FakeBalanceRepository:
         self.saved: dict[tuple[str, str], StockBalance] = {}
 
     async def get(self, sku: str, warehouse: str) -> StockBalance | None:
+        """Возвращает сохранённый остаток пары."""
         return self.saved.get((sku, warehouse))
 
     async def save(self, balance: StockBalance) -> None:
+        """Запоминает остаток пары."""
         self.saved[(balance.sku, balance.warehouse)] = balance
 
 
 def _redis_url() -> str:
+    """Читает REDIS_URL из окружения и .env."""
     env_path = Path(__file__).resolve().parents[2] / ".env"
     if env_path.exists():
         for line in env_path.read_text(encoding="utf-8").splitlines():
@@ -36,6 +39,7 @@ def _redis_url() -> str:
 
 
 async def test_subscriber_processes_one_receipt_message() -> None:
+    """Одно сообщение прихода обновляет остаток той же пары."""
     client = Redis.from_url(_redis_url(), decode_responses=True)
     publisher = RedisStockEventPublisher(client)
     subscriber = RedisStockEventSubscriber(client)
