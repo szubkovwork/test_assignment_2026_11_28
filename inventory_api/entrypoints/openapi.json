@@ -1,0 +1,200 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "inventory_api",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/receipts": {
+      "post": {
+        "tags": ["Операции"],
+        "summary": "Записать приход",
+        "operationId": "receiveStock",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/StockCommand"},
+              "example": {"sku": "A-100", "qty": 50, "warehouse": "WH-1"}
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Операция записана",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/OperationCreated"}
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/BadRequest"}
+        }
+      }
+    },
+    "/issues": {
+      "post": {
+        "tags": ["Операции"],
+        "summary": "Записать списание",
+        "operationId": "issueStock",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/StockCommand"},
+              "example": {"sku": "A-100", "qty": 20, "warehouse": "WH-1"}
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Операция записана",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/OperationCreated"}
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/BadRequest"}
+        }
+      }
+    },
+    "/stock": {
+      "get": {
+        "tags": ["Остатки"],
+        "summary": "Остатки склада",
+        "operationId": "getStock",
+        "parameters": [
+          {
+            "name": "warehouse",
+            "in": "query",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1, "example": "WH-1"}
+          },
+          {
+            "name": "sku",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "minLength": 1, "example": "A-100"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Остатки пар SKU и склада",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {"$ref": "#/components/schemas/SkuStock"}
+                }
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/BadRequest"}
+        }
+      }
+    },
+    "/stock/summary": {
+      "get": {
+        "tags": ["Остатки"],
+        "summary": "Сводка по складам и верхние SKU",
+        "operationId": "getStockSummary",
+        "parameters": [
+          {
+            "name": "top_n",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "integer", "minimum": 1, "default": 5}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Сводка",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/StockSummary"}
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/BadRequest"}
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "StockCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sku", "qty", "warehouse"],
+        "properties": {
+          "sku": {"type": "string", "minLength": 1},
+          "qty": {"type": "integer", "minimum": 1},
+          "warehouse": {"type": "string", "minLength": 1}
+        }
+      },
+      "OperationCreated": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id"],
+        "properties": {
+          "id": {"type": "string"}
+        }
+      },
+      "SkuStock": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sku", "warehouse", "qty"],
+        "properties": {
+          "sku": {"type": "string"},
+          "warehouse": {"type": "string"},
+          "qty": {"type": "integer"}
+        }
+      },
+      "WarehouseStock": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["warehouse", "total_qty", "sku_count"],
+        "properties": {
+          "warehouse": {"type": "string"},
+          "total_qty": {"type": "integer"},
+          "sku_count": {"type": "integer"}
+        }
+      },
+      "SkuTotal": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sku", "total_qty"],
+        "properties": {
+          "sku": {"type": "string"},
+          "total_qty": {"type": "integer"}
+        }
+      },
+      "StockSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["warehouses", "top_skus"],
+        "properties": {
+          "warehouses": {
+            "type": "array",
+            "items": {"$ref": "#/components/schemas/WarehouseStock"}
+          },
+          "top_skus": {
+            "type": "array",
+            "items": {"$ref": "#/components/schemas/SkuTotal"}
+          }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Некорректный запрос",
+        "content": {
+          "text/plain": {
+            "schema": {"type": "string"}
+          }
+        }
+      }
+    }
+  }
+}

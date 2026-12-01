@@ -29,6 +29,9 @@ dev = [
 [tool.setuptools.packages.find]
 include = ["shared*", "inventory_api*", "analytics_worker*"]
 
+[tool.setuptools.package-data]
+inventory_api = ["entrypoints/openapi.json", "entrypoints/swagger.html"]
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
