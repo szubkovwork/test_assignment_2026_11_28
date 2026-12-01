@@ -6,7 +6,7 @@ else
 PYTHON = .venv/bin/python
 endif
 
-.PHONY: lock sync up-deps down-deps app test
+.PHONY: lock sync up-deps down-deps migrate app test
 
 lock:
 	uv lock
@@ -19,6 +19,10 @@ up-deps:
 
 down-deps:
 	docker compose rm --force --stop postgres redis
+
+# Применить миграции к рабочей базе
+migrate: up-deps
+	$(PYTHON) -m alembic upgrade head
 
 # Запустить inventory_api и analytics_worker
 app: up-deps
