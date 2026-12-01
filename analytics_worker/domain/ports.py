@@ -1,4 +1,4 @@
-"""Порт обновления агрегата stock_agg."""
+"""Порт хранилища остатка пары warehouse и sku."""
 
 from typing import Protocol
 

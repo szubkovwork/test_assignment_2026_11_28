@@ -1,1 +1,1 @@
-"""Тесты inventory_api на реальной базе."""
+"""Тесты inventory_api."""
